@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Apoderados — IE N° 0148</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green:       #1D9E75;
+    --green-dark:  #0F6E56;
+    --green-deep:  #085041;
+    --green-light: #EAF3DE;
+    --green-text:  #3B6D11;
+    --amber:       #BA7517;
+    --amber-light: #FAEEDA;
+    --red:         #E24B4A;
+    --red-light:   #FCEBEB;
+    --gray-bg:     #F5F5F3;
+    --gray-card:   #FFFFFF;
+    --gray-border: rgba(0,0,0,.10);
+    --gray-muted:  #6B6B68;
+    --gray-hint:   #9A9A97;
+    --text:        #1A1A18;
+    --radius:      10px;
+    --radius-sm:   6px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--gray-bg); color: var(--text);
+    min-height: 100vh; padding: 0 0 3rem;
+  }
+  .header {
+    background: var(--green-deep); padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-icon {
+    width: 38px; height: 38px; background: rgba(255,255,255,.15);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .header-icon svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 1.8; }
+  .header-title { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .header-sub   { font-size: 11px; color: rgba(255,255,255,.65); }
+  .card {
+    background: var(--gray-card); border: 0.5px solid var(--gray-border);
+    border-radius: var(--radius); padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .wrap { max-width: 500px; margin: 1.75rem auto; padding: 0 1rem; }
+  .section-lbl {
+    font-size: 10px; font-weight: 600; color: var(--gray-hint);
+    text-transform: uppercase; letter-spacing: .09em;
+    margin-bottom: .85rem; padding-bottom: 5px; border-bottom: 0.5px solid var(--gray-border);
+  }
+  .field { margin-bottom: 1.1rem; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-muted); margin-bottom: 5px; }
+  label .req { color: var(--red); margin-left: 2px; }
+  input, select {
+    width: 100%; font-size: 14px; color: var(--text); background: #FAFAFA;
+    border: 1px solid #D8D8D5; border-radius: var(--radius-sm);
+    padding: 9px 11px; outline: none;
+    transition: border-color .15s, box-shadow .15s; -webkit-appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,158,117,.13); background: #fff;
+  }
+  input.err, select.err { border-color: var(--red); }
+  input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
+  .doc-row { display: grid; grid-template-columns: 105px 1fr; gap: 8px; }
+  .hint    { font-size: 11px; color: var(--gray-hint); margin-top: 3px; }
+  .err-msg { font-size: 11px; color: var(--red); margin-top: 3px; display: none; }
+  .err-msg.show { display: block; }
+  hr.div { border: none; border-top: 0.5px solid var(--gray-border); margin: 1.1rem 0; }
+  .btn-primary {
+    width: 100%; padding: 10px; background: var(--green); color: #fff;
+    border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background .15s, transform .1s; margin-top: .25rem;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-primary:active { transform: scale(.985); }
+  .btn-primary:disabled { background: #9FE1CB; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%; padding: 10px; background: none; color: var(--gray-muted);
+    border: 1px solid var(--gray-border); border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background .15s; margin-top: .5rem;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-secondary:hover { background: var(--gray-bg); }
+  .btn-secondary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-ghost {
+    padding: 8px 16px; background: none; color: var(--green-dark);
+    border: 1px solid var(--green); border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-ghost:hover { background: var(--green-light); }
+  .btn-ghost:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-admin {
+    display: block; margin: 1.25rem auto 0; background: none; border: none;
+    font-size: 12px; color: var(--gray-hint); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .btn-admin:hover { color: var(--gray-muted); }
+  .ya-registrado {
+    display: none; flex-direction: column; align-items: center;
+    text-align: center; padding: 2rem 1rem; gap: 10px;
+  }
+  .ya-circle {
+    width: 52px; height: 52px; border-radius: 50%; background: var(--amber-light);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ya-circle svg { width: 26px; height: 26px; stroke: var(--amber); stroke-width: 2.2; fill: none; }
+  .ya-circle.err-circle { background: var(--red-light); }
+  .ya-circle.err-circle svg { stroke: var(--red); }
+  .ya-title { font-size: 16px; font-weight: 700; }
+  .ya-sub   { font-size: 13px; color: var(--gray-muted); line-height: 1.6; max-width: 320px; }
+  .pill-amber {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 99px; background: var(--amber-light); color: var(--amber);
+  }
+  .pill-red {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 99px; background: var(--red-light); color: var(--red);
+  }
+  .confirm-box { display: none; flex-direction: column; gap: 0; }
+  .confirm-title { font-size: 14px; font-weight: 700; margin-bottom: .5rem; color: var(--text); }
+  .confirm-sub { font-size: 13px; color: var(--gray-muted); margin-bottom: 1rem; line-height: 1.5; }
+  .confirm-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+  .confirm-table tr { border-bottom: 0.5px solid var(--gray-border); }
+  .confirm-table tr:last-child { border-bottom: none; }
+  .confirm-table td { padding: 9px 4px; font-size: 13px; vertical-align: top; }
+  .confirm-table td:first-child {
+    color: var(--gray-hint); font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .07em; width: 120px; padding-top: 11px;
+  }
+  .confirm-table td:last-child { font-weight: 600; color: var(--text); }
+  .confirm-alert {
+    background: var(--amber-light); border: 0.5px solid #FAC775;
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    font-size: 12px; color: #854F0B; margin-bottom: 1rem;
+    display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+  }
+  .confirm-alert svg { width: 16px; height: 16px; stroke: var(--amber); stroke-width: 2; fill: none; flex-shrink: 0; margin-top: 1px; }
+  .success-box {
+    display: none; flex-direction: column; align-items: center;
+    text-align: center; padding: 1.75rem 1rem; gap: 10px;
+  }
+  .success-circle {
+    width: 52px; height: 52px; border-radius: 50%; background: var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .success-circle svg { width: 26px; height: 26px; stroke: var(--green-text); stroke-width: 2.2; fill: none; }
+  .success-name { font-size: 16px; font-weight: 600; }
+  .success-sub  { font-size: 13px; color: var(--gray-muted); line-height: 1.5; }
+  .pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--green-light); color: var(--green-text); }
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    align-items: center; justify-content: center; z-index: 100; padding: 1rem;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: var(--radius); padding: 1.5rem;
+    width: 100%; max-width: 360px; box-shadow: 0 8px 32px rgba(0,0,0,.18);
+  }
+  .modal-title { font-size: 15px; font-weight: 700; margin-bottom: .35rem; }
+  .modal-sub   { font-size: 13px; color: var(--gray-muted); margin-bottom: 1rem; }
+  .modal-err   { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+  .modal-err.show { display: block; }
+  .modal-footer { display: flex; gap: 8px; margin-top: 1rem; justify-content: flex-end; }
+  .btn-cancel {
+    padding: 8px 14px; background: none; border: 1px solid var(--gray-border);
+    border-radius: var(--radius-sm); font-size: 13px; cursor: pointer; color: var(--gray-muted);
+  }
+  .btn-cancel:hover { background: var(--gray-bg); }
+  .btn-enter {
+    padding: 8px 18px; background: var(--green-deep); color: #fff;
+    border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn-enter:hover { background: var(--green-dark); }
+  #panel { display: none; }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; margin-bottom: 1rem;
+  }
+  .panel-title { font-size: 15px; font-weight: 700; }
+  .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--green-light); color: var(--green-text); }
+  .tbl-wrap { overflow-x: auto; margin-top: .75rem; border-radius: var(--radius-sm); border: 0.5px solid var(--gray-border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 460px; }
+  thead th {
+    background: #F0F0ED; text-align: left; padding: 8px 10px;
+    font-size: 11px; font-weight: 600; color: var(--gray-muted);
+    text-transform: uppercase; letter-spacing: .06em; border-bottom: 0.5px solid var(--gray-border);
+  }
+  tbody tr { border-bottom: 0.5px solid var(--gray-border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF8; }
+  td { padding: 9px 10px; color: var(--text); vertical-align: middle; }
+  td.num { color: var(--gray-hint); font-size: 12px; width: 32px; }
+  td.doc { color: var(--gray-muted); font-size: 12px; }
+  td.cel { color: var(--gray-muted); font-size: 12px; }
+  .del-row {
+    background: none; border: none; cursor: pointer; color: var(--gray-hint);
+    padding: 3px; border-radius: 4px; transition: color .12s, background .12s;
+    display: flex; align-items: center;
+  }
+  .del-row:hover { color: var(--red); background: var(--red-light); }
+  .del-row svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }
+  .empty-state { text-align: center; padding: 2rem; font-size: 13px; color: var(--gray-hint); }
+  .btn-logout {
+    background: none; border: 1px solid var(--gray-border); border-radius: var(--radius-sm);
+    padding: 7px 12px; font-size: 12px; color: var(--gray-muted); cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-logout:hover { background: var(--gray-bg); }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #2C2C2A; color: #fff; padding: 9px 18px; border-radius: var(--radius-sm);
+    font-size: 13px; opacity: 0; transition: opacity .25s;
+    pointer-events: none; z-index: 999; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 480px) { .wrap { padding: 0 .75rem; } .card { padding: 1.2rem; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 3L2 9l10 6 10-6-10-6z"/><path d="M2 9v6l10 6 10-6V9"/></svg>
+  </div>
+  <div>
+    <div class="header-title">IE N° 0148 "Maestro Víctor Raúl Haya de la Torre"</div>
+    <div class="header-sub">Registro de datos del apoderado(a)</div>
+  </div>
+</div>
+
+<!-- ══ VISTA PADRE ══ -->
+<div class="wrap" id="vista-padre">
+  <div class="card">
+
+    <div class="ya-registrado" id="ya-registrado">
+      <div class="ya-circle">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <span class="pill-amber">Registro completado</span>
+      <div class="ya-title">Ya enviaste tus datos</div>
+      <div class="ya-sub">Este documento ya cuenta con un registro. Si cometiste un error, comunícate con la institución.</div>
+    </div>
+
+    <div class="ya-registrado" id="error-conexion">
+      <div class="ya-circle err-circle">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <span class="pill-red">Error de conexión</span>
+      <div class="ya-title">No se pudo enviar el registro</div>
+      <div class="ya-sub" id="error-conexion-msg">Verifica tu conexión a internet e inténtalo nuevamente.</div>
+      <button class="btn-primary" style="width:auto;padding:9px 24px;margin-top:6px" onclick="reintentar()">Volver a intentar</button>
+    </div>
+
+    <div id="form-body">
+      <p class="section-lbl">Datos del estudiante</p>
+      <div class="field">
+        <label for="nombre">Apellidos y nombres del estudiante <span class="req">*</span></label>
+        <input type="text" id="nombre" placeholder="APELLIDOS Y NOMBRES" autocomplete="off" oninput="toUpper(this)">
+        <div class="err-msg" id="err-nombre">Ingrese apellidos y nombres completos.</div>
+      </div>
+      <hr class="div">
+      <p class="section-lbl">Datos del apoderado(a)</p>
+      <div class="field">
+        <label>Documento de identidad <span class="req">*</span></label>
+        <div class="doc-row">
+          <select id="doc-tipo" onchange="onTipoChange()">
+            <option value="DNI">DNI</option>
+            <option value="CE">CE</option>
+          </select>
+          <input type="tel" id="doc-num" placeholder="00000000" maxlength="8" inputmode="numeric" oninput="onlyDigits(this)">
+        </div>
+        <div class="hint" id="hint-doc">DNI: exactamente 8 dígitos · CE: exactamente 9 dígitos</div>
+        <div class="err-msg" id="err-doc">Número incompleto según el tipo de documento.</div>
+      </div>
+      <div class="field">
+        <label for="celular">Celular del apoderado(a) <span class="req">*</span></label>
+        <input type="tel" id="celular" placeholder="9XXXXXXXX" maxlength="9" inputmode="numeric" oninput="onlyDigits(this)">
+        <div class="hint">Exactamente 9 dígitos · debe empezar con 9</div>
+        <div class="err-msg" id="err-cel">El celular debe tener 9 dígitos y empezar con 9.</div>
+      </div>
+      <button class="btn-primary" onclick="mostrarConfirmacion()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Revisar antes de enviar
+      </button>
+    </div>
+
+    <div class="confirm-box" id="confirm-box">
+      <div class="confirm-title">¿Los datos están correctos?</div>
+      <div class="confirm-sub">Revisa bien la información antes de enviar. <strong>No podrás modificarla después.</strong></div>
+      <table class="confirm-table">
+        <tr><td>Estudiante</td><td id="c-nombre"></td></tr>
+        <tr><td>Tipo doc.</td><td id="c-tipo"></td></tr>
+        <tr><td>N° documento</td><td id="c-doc"></td></tr>
+        <tr><td>Celular</td><td id="c-cel"></td></tr>
+      </table>
+      <div class="confirm-alert">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Solo se permite <strong>un envío por apoderado</strong>. Asegúrate que todo esté correcto.</span>
+      </div>
+      <button class="btn-primary" id="btn-confirmar" onclick="confirmarEnvio()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+        Sí, enviar mis datos
+      </button>
+      <button class="btn-secondary" id="btn-corregir" onclick="volverFormulario()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+        Corregir un dato
+      </button>
+    </div>
+
+    <div class="success-box" id="success-box">
+      <div class="success-circle">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="pill">Registro enviado</span>
+      <div class="success-name" id="suc-nombre"></div>
+      <div class="success-sub" id="suc-detalle"></div>
+    </div>
+
+  </div>
+  <button class="btn-admin" onclick="openAdmin()">Acceso administrativo</button>
+</div>
+
+<!-- ══ PANEL ADMIN ══ -->
+<div class="wrap" id="panel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-title">Panel de registros</div>
+      <span class="badge" id="badge-count">0 registros</span>
+    </div>
+    <div class="panel-actions">
+      <button class="btn-ghost" onclick="exportExcel()" id="btn-xls" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Descargar Excel
+      </button>
+      <button class="btn-ghost" onclick="renderTable()" id="btn-refresh">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Actualizar
+      </button>
+      <button class="btn-logout" onclick="logout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Salir
+      </button>
+    </div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Apellidos y nombres</th><th>Documento</th><th>Celular</th><th>Fecha</th><th></th></tr>
+        </thead>
+        <tbody id="tbl-body">
+          <tr><td colspan="6" class="empty-state">Cargando registros...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL CONTRASEÑA ══ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-title">Acceso administrativo</div>
+    <div class="modal-sub">Ingresa la contraseña para ver los registros.</div>
+    <div class="field">
+      <label for="pwd-input">Contraseña</label>
+      <input type="password" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPwd()">
+      <div class="modal-err" id="pwd-err">Contraseña incorrecta.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeAdmin()">Cancelar</button>
+      <button class="btn-enter" onclick="checkPwd()">Ingresar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════ CONFIGURACIÓN ══════════ */
+var SUPABASE_URL = 'https://sqoniteyconvbdbayflp.supabase.co';
+var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxb25pdGV5Y29udmJkYmF5ZmxwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MDQ3NDQsImV4cCI6MjA5NzM4MDc0NH0.xTHpMevCt1TXLs83JU2R8Du8NHhqyuXACpcyC8vYqqk';
+var ADMIN_PWD = 'IE0148admin'; // <-- CAMBIA ESTA CONTRASEÑA
+var TABLA = 'apoderados';
+
+var supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* ══════════ HELPERS ══════════ */
+function toUpper(el) { el.value = el.value.toUpperCase(); }
+function onlyDigits(el) { el.value = el.value.replace(/\D/g, ''); }
+function onTipoChange() {
+  var t = document.getElementById('doc-tipo').value;
+  var inp = document.getElementById('doc-num');
+  inp.maxLength = t === 'DNI' ? 8 : 9;
+  inp.placeholder = t === 'DNI' ? '00000000' : '000000000';
+  inp.value = '';
+  document.getElementById('hint-doc').textContent = t === 'DNI'
+    ? 'DNI: exactamente 8 dígitos · CE: exactamente 9 dígitos'
+    : 'CE: exactamente 9 dígitos';
+  clearErr('doc-num', 'err-doc');
+}
+function clearErr(iid, eid) {
+  document.getElementById(iid).classList.remove('err');
+  document.getElementById(eid).classList.remove('show');
+}
+function showErr(iid, eid) {
+  document.getElementById(iid).classList.add('err');
+  document.getElementById(eid).classList.add('show');
+}
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 2400);
+}
+function show(id) { document.getElementById(id).style.display = 'flex'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+function block(id) { document.getElementById(id).style.display = 'block'; }
+
+/* ══════════ VALIDACIÓN ══════════ */
+function validate() {
+  var ok = true;
+  var nombre = document.getElementById('nombre').value.trim();
+  var tipo   = document.getElementById('doc-tipo').value;
+  var doc    = document.getElementById('doc-num').value.trim();
+  var cel    = document.getElementById('celular').value.trim();
+  var reqLen = tipo === 'DNI' ? 8 : 9;
+  if (nombre.length < 4)                  { showErr('nombre','err-nombre'); ok=false; } else { clearErr('nombre','err-nombre'); }
+  if (doc.length !== reqLen)              { showErr('doc-num','err-doc');  ok=false; } else { clearErr('doc-num','err-doc'); }
+  if (cel.length !== 9 || cel[0] !== '9'){ showErr('celular','err-cel'); ok=false; } else { clearErr('celular','err-cel'); }
+  return ok;
+}
+
+function mostrarConfirmacion() {
+  if (!validate()) return;
+  document.getElementById('c-nombre').textContent = document.getElementById('nombre').value.trim();
+  document.getElementById('c-tipo').textContent   = document.getElementById('doc-tipo').value;
+  document.getElementById('c-doc').textContent    = document.getElementById('doc-num').value.trim();
+  document.getElementById('c-cel').textContent    = document.getElementById('celular').value.trim();
+  hide('form-body');
+  show('confirm-box');
+}
+function volverFormulario() {
+  hide('confirm-box');
+  block('form-body');
+}
+function reintentar() {
+  hide('error-conexion');
+  show('confirm-box');
+}
+
+/* ══════════ ENVÍO A SUPABASE ══════════ */
+async function confirmarEnvio() {
+  var nombre = document.getElementById('nombre').value.trim();
+  var tipo   = document.getElementById('doc-tipo').value;
+  var doc    = document.getElementById('doc-num').value.trim();
+  var cel    = document.getElementById('celular').value.trim();
+
+  var btn = document.getElementById('btn-confirmar');
+  var btnCorregir = document.getElementById('btn-corregir');
+  btn.disabled = true;
+  btnCorregir.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  var resultado = await supa.from(TABLA).insert([{
+    nombre_estudiante: nombre,
+    tipo_doc: tipo,
+    num_doc: doc,
+    celular: cel
+  }]);
+
+  btn.disabled = false;
+  btnCorregir.disabled = false;
+  btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Sí, enviar mis datos';
+
+  if (resultado.error) {
+    hide('confirm-box');
+    if (resultado.error.code === '23505') {
+      document.getElementById('error-conexion-msg').textContent = 'Este documento de identidad ya tiene un registro previo.';
+      document.querySelector('#error-conexion .ya-title').textContent = 'Ya existe un registro con este documento';
+    } else {
+      document.getElementById('error-conexion-msg').textContent = 'Verifica tu conexión a internet e inténtalo nuevamente.';
+      document.querySelector('#error-conexion .ya-title').textContent = 'No se pudo enviar el registro';
+    }
+    show('error-conexion');
+    return;
+  }
+
+  hide('confirm-box');
+  show('success-box');
+  document.getElementById('suc-nombre').textContent  = nombre;
+  document.getElementById('suc-detalle').textContent = tipo + ': ' + doc + ' · Celular: ' + cel;
+}
+
+/* ══════════ ADMIN ══════════ */
+function openAdmin() {
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('pwd-err').classList.remove('show');
+  document.getElementById('overlay').classList.add('open');
+  setTimeout(function() { document.getElementById('pwd-input').focus(); }, 80);
+}
+function closeAdmin() { document.getElementById('overlay').classList.remove('open'); }
+function checkPwd() {
+  var val = document.getElementById('pwd-input').value;
+  if (val === ADMIN_PWD) {
+    closeAdmin();
+    document.getElementById('vista-padre').style.display = 'none';
+    document.getElementById('panel').style.display = 'block';
+    renderTable();
+  } else {
+    document.getElementById('pwd-err').classList.add('show');
+    document.getElementById('pwd-input').select();
+  }
+}
+function logout() {
+  document.getElementById('panel').style.display = 'none';
+  document.getElementById('vista-padre').style.display = 'block';
+}
+
+/* ══════════ TABLA ADMIN (lee de Supabase) ══════════ */
+var registrosCache = [];
+
+async function renderTable() {
+  var tbody = document.getElementById('tbl-body');
+  tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Cargando registros...</td></tr>';
+
+  var resultado = await supa.from(TABLA).select('*').order('created_at', { ascending: true });
+
+  if (resultado.error) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Error al cargar: ' + resultado.error.message + '</td></tr>';
+    return;
+  }
+
+  registrosCache = resultado.data;
+  document.getElementById('badge-count').textContent = registrosCache.length + ' registro' + (registrosCache.length === 1 ? '' : 's');
+  document.getElementById('btn-xls').disabled = registrosCache.length === 0;
+
+  if (registrosCache.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Aún no hay registros enviados por los padres.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = registrosCache.map(function(r, i) {
+    var fecha = new Date(r.created_at).toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'numeric' });
+    return '<tr>' +
+      '<td class="num">' + (i+1) + '</td>' +
+      '<td style="font-weight:500">' + r.nombre_estudiante + '</td>' +
+      '<td class="doc">' + r.tipo_doc + ': ' + r.num_doc + '</td>' +
+      '<td class="cel">' + r.celular + '</td>' +
+      '<td class="doc">' + fecha + '</td>' +
+      '<td><button class="del-row" onclick="deleteRecord(\'' + r.id + '\')" title="Eliminar">' +
+        '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>' +
+      '</button></td>' +
+    '</tr>';
+  }).join('');
+}
+
+async function deleteRecord(id) {
+  if (!confirm('¿Eliminar este registro permanentemente?')) return;
+  var resultado = await supa.from(TABLA).delete().eq('id', id);
+  if (resultado.error) {
+    showToast('Error al eliminar: ' + resultado.error.message);
+    return;
+  }
+  showToast('Registro eliminado');
+  renderTable();
+}
+
+/* ══════════ EXPORTAR EXCEL ══════════ */
+function exportExcel() {
+  if (!registrosCache.length) return;
+  var data = registrosCache.map(function(r, i) {
+    var fecha = new Date(r.created_at).toLocaleDateString('es-PE', { day:'2-digit', month:'2-digit', year:'numeric' });
+    return {
+      'N°': i+1,
+      'APELLIDOS Y NOMBRES': r.nombre_estudiante,
+      'TIPO DOC.': r.tipo_doc,
+      'N° DOCUMENTO': r.num_doc,
+      'CELULAR APODERADO': r.celular,
+      'FECHA REGISTRO': fecha
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(data);
+  ws['!cols'] = [{wch:4},{wch:38},{wch:10},{wch:14},{wch:18},{wch:16}];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Apoderados');
+  var hoy = new Date();
+  var dd = String(hoy.getDate()).padStart(2,'0');
+  var mm = String(hoy.getMonth()+1).padStart(2,'0');
+  XLSX.writeFile(wb, 'Apoderados_IE0148_' + dd + mm + hoy.getFullYear() + '.xlsx');
+  showToast('Excel descargado ✓');
+}
+
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAdmin(); });
+</script>
+</body>
+</html>
